@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LedgerMind — Autonomous financial analyst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EEF0E9;
+    --paper-raised: #F8F9F4;
+    --ink: #16241F;
+    --ink-soft: #46524C;
+    --ink-faint: #8A9089;
+    --navy: #1F3A5F;
+    --brass: #B8902F;
+    --brass-deep: #8C6C1F;
+    --green: #1F4B3F;
+    --green-soft: #E4ECE6;
+    --rust: #A6402F;
+    --rust-soft: #F5E4E0;
+    --line: #D3D4C9;
+    --line-strong: #B3B6A6;
+    --font-display: 'Fraunces', serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  a{color: var(--navy);}
+
+  .shell{
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 2.5rem 1.75rem 5rem;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 2.5rem;
+  }
+  @media (max-width: 880px){
+    .shell{grid-template-columns: 1fr; padding: 1.5rem 1.25rem 4rem;}
+  }
+
+  /* ---- Letterhead sidebar ---- */
+  .letterhead{
+    position: sticky;
+    top: 2rem;
+    align-self: start;
+  }
+  .mark{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    margin-bottom: 1.75rem;
+  }
+  .mark-glyph{
+    width: 34px; height: 34px;
+    border: 1.5px solid var(--ink);
+    border-radius: 3px;
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 500;
+    flex-shrink: 0;
+    background: var(--paper-raised);
+  }
+  .mark-name{
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .tagline{
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    margin: 0 0 2.25rem;
+    max-width: 30ch;
+    line-height: 1.55;
+  }
+
+  .ledger-form{
+    background: var(--paper-raised);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 1.35rem 1.35rem 1.5rem;
+  }
+  .form-title{
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 1.1rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .field{ margin-bottom: 1.1rem; }
+  .field label{
+    display:block;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    margin-bottom: 0.4rem;
+  }
+  .field textarea,
+  .field input[type=text],
+  .field input[type=number]{
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    padding: 0.55rem 0.65rem;
+    resize: vertical;
+  }
+  .field textarea:focus,
+  .field input:focus{
+    outline: none;
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(31,58,95,0.12);
+  }
+  .field textarea{min-height: 64px;}
+  .field-hint{ font-size: 11.5px; color: var(--ink-faint); margin-top: 0.35rem; }
+
+  .file-drop{
+    border: 1px dashed var(--line-strong);
+    border-radius: 3px;
+    padding: 0.85rem 0.7rem;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    background: #fff;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .file-drop:hover{ border-color: var(--navy); }
+  .file-drop.has-file{ border-style: solid; border-color: var(--green); background: var(--green-soft); color: var(--green); }
+  .file-drop input{ display:none; }
+
+  .run-btn{
+    width: 100%;
+    margin-top: 0.4rem;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 14px;
+    color: #fff;
+    background: var(--ink);
+    border: none;
+    border-radius: 3px;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    transition: background .15s ease, transform .05s ease;
+  }
+  .run-btn:hover{ background: #223a32; }
+  .run-btn:active{ transform: scale(0.99); }
+  .run-btn:disabled{ background: var(--ink-faint); cursor: not-allowed; }
+
+  .error-note{
+    margin-top: 0.9rem;
+    font-size: 12.5px;
+    color: var(--rust);
+    background: var(--rust-soft);
+    border: 1px solid var(--rust);
+    border-radius: 3px;
+    padding: 0.6rem 0.75rem;
+    display: none;
+  }
+  .error-note.visible{ display: block; }
+
+  /* ---- Main working area ---- */
+  .workspace{ min-width: 0; }
+
+  .status-strip{
+    display:flex;
+    align-items:center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .status-dot{
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--ink-faint);
+    flex-shrink: 0;
+  }
+  .status-dot.live{ background: var(--brass); animation: pulse 1.4s ease-in-out infinite; }
+  .status-dot.done{ background: var(--green); }
+  .status-dot.error{ background: var(--rust); }
+  @media (prefers-reduced-motion: reduce){ .status-dot.live{ animation: none; } }
+  @keyframes pulse{
+    0%,100%{ opacity: 1; }
+    50%{ opacity: 0.35; }
+  }
+
+  .empty-state{
+    padding: 3.5rem 1rem;
+    text-align: center;
+    color: var(--ink-faint);
+  }
+  .empty-state-glyph{
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin-bottom: 0.4rem;
+  }
+  .empty-state p{ font-size: 13px; margin: 0; max-width: 40ch; margin: 0 auto; }
+
+  /* Ledger tape: the live agent trace */
+  .tape{
+    list-style: none;
+    margin: 0 0 2rem;
+    padding: 0;
+    border-left: 2px solid var(--line-strong);
+  }
+  .tape-entry{
+    position: relative;
+    padding: 0 0 1.1rem 1.3rem;
+    animation: slide-in .35s ease both;
+  }
+  @media (prefers-reduced-motion: reduce){ .tape-entry{ animation: none; } }
+  @keyframes slide-in{
+    from{ opacity: 0; transform: translateX(-6px); }
+    to{ opacity: 1; transform: translateX(0); }
+  }
+  .tape-entry::before{
+    content: '';
+    position: absolute;
+    left: -6.5px; top: 3px;
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--green);
+  }
+  .tape-entry.active::before{ border-color: var(--brass); background: var(--brass); }
+  .tape-entry.errored::before{ border-color: var(--rust); background: var(--rust); }
+  .tape-row{
+    display:flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .tape-label{ font-size: 14px; font-weight: 500; }
+  .tape-time{ font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); white-space: nowrap; }
+  .tape-detail{
+    margin-top: 0.35rem;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    max-width: 68ch;
+  }
+  .tape-detail.collapsed{
+    max-height: 3.1em;
+    overflow: hidden;
+    position: relative;
+  }
+  .tape-detail.collapsed::after{
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0; height: 1.4em;
+    background: linear-gradient(transparent, var(--paper));
+  }
+  .tape-toggle{
+    display: inline-block;
+    margin-top: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--navy);
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  /* Final statement / report */
+  .statement{
+    background: var(--paper-raised);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 2rem 2.25rem 2.25rem;
+    position: relative;
+  }
+  .statement::before{
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background-image: radial-gradient(circle, var(--paper) 2.5px, transparent 2.6px);
+    background-size: 14px 6px;
+    background-position: -3px 0;
+    background-repeat: repeat-x;
+  }
+  .statement-head{
+    display:flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 1rem;
+    margin-bottom: 1.4rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .statement-title{ font-family: var(--font-display); font-size: 22px; font-weight: 600; margin: 0; }
+  .statement-sub{ font-size: 12px; color: var(--ink-faint); margin: 0.25rem 0 0; font-family: var(--font-mono); }
+  .statement-stamp{
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--green);
+    background: var(--green-soft);
+    border: 1px solid var(--green);
+    border-radius: 3px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+  .report-body{ font-size: 14.5px; line-height: 1.75; }
+  .report-body h1,.report-body h2,.report-body h3{
+    font-family: var(--font-display);
+    font-weight: 600;
+    margin: 1.4em 0 0.5em;
+    line-height: 1.3;
+  }
+  .report-body h1{ font-size: 19px; }
+  .report-body h2{ font-size: 17px; }
+  .report-body h3{ font-size: 15px; }
+  .report-body p{ margin: 0 0 0.9em; }
+  .report-body ul,.report-body ol{ margin: 0 0 0.9em; padding-left: 1.3em; }
+  .report-body li{ margin-bottom: 0.35em; }
+  .report-body strong{ font-weight: 600; }
+  .report-body table{ border-collapse: collapse; width: 100%; margin: 0 0 1em; font-size: 13.5px; }
+  .report-body th,.report-body td{
+    border: 1px solid var(--line);
+    padding: 0.4em 0.6em;
+    text-align: left;
+    font-family: var(--font-mono);
+  }
+  .report-body th{ background: var(--green-soft); font-family: var(--font-body); font-weight: 600; }
+  .report-body code{ font-family: var(--font-mono); background: var(--green-soft); padding: 0.1em 0.3em; border-radius: 2px; font-size: 0.9em; }
+
+  .statement-actions{
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    display:flex;
+    gap: 0.75rem;
+  }
+  .ghost-btn{
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-soft);
+    background: #fff;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    padding: 0.45rem 0.8rem;
+    cursor: pointer;
+  }
+  .ghost-btn:hover{ border-color: var(--navy); color: var(--navy); }
+
+  footer{
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 1.75rem 2rem;
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    font-family: var(--font-mono);
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="letterhead">
+    <div class="mark">
+      <div class="mark-glyph">LM</div>
+      <div class="mark-name">LedgerMind</div>
+    </div>
+    <p class="tagline">An autonomous financial analyst. Give it a company's numbers and its competitors, it researches, drafts, critiques its own work, and revises before reporting back.</p>
+
+    <form class="ledger-form" id="analyze-form">
+      <p class="form-title">Run new analysis</p>
+
+      <div class="field">
+        <label for="task">Analysis brief</label>
+        <textarea id="task" name="task" required>Analyze the financial performance of our company (MyAICo.AI) compared to competitors</textarea>
+      </div>
+
+      <div class="field">
+        <label for="competitors">Competitors (comma-separated)</label>
+        <input type="text" id="competitors" name="competitors" placeholder="Microsoft, Nvidia, Google" required />
+      </div>
+
+      <div class="field">
+        <label for="max_revisions">Revision cycles</label>
+        <input type="number" id="max_revisions" name="max_revisions" value="2" min="1" max="4" />
+        <p class="field-hint">How many times the agent critiques and rewrites its own comparison before finalizing.</p>
+      </div>
+
+      <div class="field">
+        <label>Financial data (CSV)</label>
+        <label class="file-drop" id="file-drop">
+          <span id="file-drop-label">Click to choose a .csv file</span>
+          <input type="file" id="csv-file" name="file" accept=".csv" required />
+        </label>
+        <p class="field-hint">Expects columns like Year, Revenue, Cost of Goods Sold, Operating Expenses, Net Income. A sample is included in <code>/data/financials.csv</code>.</p>
+      </div>
+
+      <button type="submit" class="run-btn" id="run-btn">Run analysis</button>
+      <div class="error-note" id="error-note"></div>
+    </form>
+  </aside>
+
+  <main class="workspace">
+    <div class="status-strip">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-text">Waiting on a brief, fill in the form to start the agent.</span>
+    </div>
+
+    <div id="empty-state" class="empty-state">
+      <p class="empty-state-glyph">§</p>
+      <p>The agent's reasoning trail will unfold here, step by step, as it works, then the finished report appears below it.</p>
+    </div>
+
+    <ul class="tape" id="tape" style="display:none;"></ul>
+
+    <div id="statement-wrap"></div>
+  </main>
+</div>
+
+<footer>LedgerMind · Gemini-powered agent · built on LangGraph</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/14.1.3/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.7/purify.min.js"></script>
+<script>
+const form = document.getElementById('analyze-form');
+const runBtn = document.getElementById('run-btn');
+const errorNote = document.getElementById('error-note');
+const statusDot = document.getElementById('status-dot');
+const statusText = document.getElementById('status-text');
+const emptyState = document.getElementById('empty-state');
+const tapeEl = document.getElementById('tape');
+const statementWrap = document.getElementById('statement-wrap');
+const fileInput = document.getElementById('csv-file');
+const fileDrop = document.getElementById('file-drop');
+const fileDropLabel = document.getElementById('file-drop-label');
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length) {
+    fileDrop.classList.add('has-file');
+    fileDropLabel.textContent = fileInput.files[0].name;
+  } else {
+    fileDrop.classList.remove('has-file');
+    fileDropLabel.textContent = 'Click to choose a .csv file';
+  }
+});
+
+function timeNow() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+function setStatus(state, text) {
+  statusDot.className = 'status-dot' + (state ? ' ' + state : '');
+  statusText.textContent = text;
+}
+
+function summarize(output) {
+  if (!output || typeof output !== 'object') return '';
+  const keys = ['financial_data', 'analysis', 'comparison', 'feedback', 'report'];
+  for (const k of keys) {
+    if (output[k]) return String(output[k]);
+  }
+  if (output.content && Array.isArray(output.content) && output.content.length) {
+    return output.content[output.content.length - 1];
+  }
+  return '';
+}
+
+function addTapeEntry(label, detail) {
+  const li = document.createElement('li');
+  li.className = 'tape-entry active';
+  const detailText = (detail || '').trim();
+  const isLong = detailText.length > 160;
+  li.innerHTML = `
+    <div class="tape-row">
+      <span class="tape-label">${label}</span>
+      <span class="tape-time">${timeNow()}</span>
+    </div>
+    ${detailText ? `<div class="tape-detail ${isLong ? 'collapsed' : ''}">${detailText.slice(0, 600)}</div>` : ''}
+    ${isLong ? `<button type="button" class="tape-toggle">Show more</button>` : ''}
+  `;
+  tapeEl.appendChild(li);
+  const toggle = li.querySelector('.tape-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      const d = li.querySelector('.tape-detail');
+      const collapsed = d.classList.toggle('collapsed');
+      toggle.textContent = collapsed ? 'Show more' : 'Show less';
+    });
+  }
+  const prev = tapeEl.querySelectorAll('.tape-entry.active');
+  prev.forEach((el, i) => { if (i < prev.length - 1) el.classList.remove('active'); });
+  tapeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderReport(markdown) {
+  const html = DOMPurify.sanitize(marked.parse(markdown || ''));
+  const stamp = new Date().toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
+  statementWrap.innerHTML = `
+    <div class="statement">
+      <div class="statement-head">
+        <div>
+          <p class="statement-title">Financial comparison report</p>
+          <p class="statement-sub">Prepared by LedgerMind</p>
+        </div>
+        <span class="statement-stamp">Finalized · ${stamp}</span>
+      </div>
+      <div class="report-body">${html}</div>
+      <div class="statement-actions">
+        <button type="button" class="ghost-btn" id="copy-report">Copy markdown</button>
+        <button type="button" class="ghost-btn" id="download-report">Download .md</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('copy-report').addEventListener('click', () => {
+    navigator.clipboard.writeText(markdown || '');
+  });
+  document.getElementById('download-report').addEventListener('click', () => {
+    const blob = new Blob([markdown || ''], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ledgermind-report.md';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorNote.classList.remove('visible');
+  statementWrap.innerHTML = '';
+  tapeEl.innerHTML = '';
+  tapeEl.style.display = 'block';
+  emptyState.style.display = 'none';
+  runBtn.disabled = true;
+  runBtn.textContent = 'Running…';
+  setStatus('live', 'Agent is working…');
+
+  const formData = new FormData();
+  formData.append('task', document.getElementById('task').value);
+  formData.append('competitors', document.getElementById('competitors').value);
+  formData.append('max_revisions', document.getElementById('max_revisions').value);
+  formData.append('file', fileInput.files[0]);
+
+  try {
+    const res = await fetch('/api/analyze', { method: 'POST', body: formData });
+    if (!res.ok || !res.body) {
+      const errBody = await res.json().catch(() => ({}));
+      throw new Error(errBody.detail || `Request failed (${res.status})`);
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop();
+      for (const part of parts) {
+        const line = part.trim();
+        if (!line.startsWith('data:')) continue;
+        const jsonStr = line.slice(5).trim();
+        let event;
+        try { event = JSON.parse(jsonStr); } catch { continue; }
+
+        if (event.error) {
+          setStatus('error', 'The agent hit an error.');
+          errorNote.textContent = event.error;
+          errorNote.classList.add('visible');
+          break;
+        }
+        if (event.done) {
+          setStatus('done', 'Report finalized.');
+          if (event.report) renderReport(event.report);
+          break;
+        }
+        if (event.label) {
+          addTapeEntry(event.label, summarize(event.output));
+        }
+      }
+    }
+  } catch (err) {
+    setStatus('error', 'Could not reach the agent.');
+    errorNote.textContent = err.message || 'Something went wrong.';
+    errorNote.classList.add('visible');
+  } finally {
+    runBtn.disabled = false;
+    runBtn.textContent = 'Run analysis';
+  }
+});
+</script>
+</body>
+</html>
