@@ -1,0 +1,14 @@
+fastapi==0.139.0
+uvicorn[standard]==0.49.0
+python-multipart==0.0.32
+python-dotenv==1.2.2
+pydantic==2.13.4
+pandas==3.0.3
+
+langchain==1.3.11
+langchain-core==1.4.8
+langchain-google-genai==4.2.6
+langgraph==1.2.7
+
+# Eables live competitor web research. The agent still runs and, produces a report without this, using the model's own knowledge instead.
+tavily-python==0.7.26
